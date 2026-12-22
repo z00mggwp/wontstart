@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: powershell -ExecutionPolicy Bypass -File build.ps1 -Tests
+      - run: build\tests.exe
+      - name: No false alarms for programs that work
+        run: |
+          build\wontstart-cli.exe --en --short C:\Windows\notepad.exe C:\Windows\System32\cmd.exe C:\Windows\SysWOW64\cmd.exe C:\Windows\explorer.exe (Get-Command git, node, python, dotnet, pwsh, java).Source
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Draw the window
+        run: |
+          build\tests.exe --example build\Game.exe
+          Start-Process build\wontstart.exe '--picture','build\Game.exe','build\window.png','en' -Wait
+          if (-not (Test-Path build\window.png)) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wontstart-${{ matrix.os }}
+          path: |
+            build/wontstart.exe
+            build/wontstart-cli.exe
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: wontstart-windows-latest, path: dist}
+      - run: cd dist && sha256sum -- * > SHA256SUMS && gh release create "$GITHUB_REF_NAME" ./* --title "$GITHUB_REF_NAME" --notes "Download wontstart.exe, start it, and drop a program on it. See the README."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
