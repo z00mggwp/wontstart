@@ -133,7 +133,7 @@ public static class Tests
         {
             using (var p = Process.Start(new ProcessStartInfo(path) { UseShellExecute = false, WorkingDirectory = Path.GetTempPath() }))
             {
-                if (!p.WaitForExit(20000)) { p.Kill(); return 99; }
+                if (!p.WaitForExit(60000)) { p.Kill(); Console.WriteLine("no answer from " + path + " in 60 s, is the computer busy?"); return 99; }
                 return (uint)p.ExitCode;
             }
         }

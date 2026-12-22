@@ -2,28 +2,28 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text;
-using System.Windows.Forms;
 
 namespace WontStart
 {
     public static class Program
     {
-        public const string Version = "0.1.0";
+        public const string Version = "0.2.0";
 
         [STAThread]
         public static int Main(string[] args)
         {
 #if WINDOW
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-            if (args.Length == 4 && args[0] == "--picture")
+            if (args.Length == 5 && args[0] == "--picture")
             {
+                // or nothing is drawn while no screen is connected
+                AppContext.SetSwitch("Switch.System.Windows.Media.ShouldRenderEvenWhenNoDisplayDevicesAreAvailable", true);
+                System.Windows.Media.RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
                 Words.Turkish = args[3] == "tr";
-                Window.Picture(args[1], args[2]);
+                Ui.Dark = args[4] == "dark";
+                MainWindow.Picture(args[1], args[2]);
                 return 0;
             }
-            Application.Run(new Window(args.FirstOrDefault(File.Exists)));
-            return 0;
+            return new System.Windows.Application().Run(new MainWindow(args.FirstOrDefault(File.Exists)));
 #else
             Console.OutputEncoding = new UTF8Encoding(false);
             var files = args.Where(a => !a.StartsWith("--")).ToList();

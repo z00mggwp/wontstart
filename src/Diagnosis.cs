@@ -13,6 +13,8 @@ namespace WontStart
         public string Title, Why, Fix, Link;
         /// <summary>False for a remark that does not keep the program from starting.</summary>
         public bool Stops = true;
+        /// <summary>Why only repeats the names in Files.</summary>
+        public bool JustNames;
         public readonly List<string> Files = new List<string>();
     }
 
@@ -302,7 +304,7 @@ namespace WontStart
             bool windows = pe.Path.StartsWith(_system + "\\", StringComparison.OrdinalIgnoreCase);
             int year = Packages.Year(import.Dll);
             var why = string.Format(T("{0} looks for {1} in it.", "{0} içinde {1} arıyor."), by, string.Join(", ", missing.Take(3)) + (missing.Count > 3 ? " ..." : ""));
-            if (year != 0 && windows) { Package(year, import.Dll).Why = why; return; }
+            if (year != 0 && windows) { var package = Package(year, import.Dll); package.Why = why; package.JustNames = false; return; }
             Add("old-dll", string.Format(windows ? T("{0} of this Windows is too old", "Bu Windows'taki {0} çok eski") : T("{0} is the wrong version", "{0} yanlış sürüm"), import.Dll), why + (windows ? "" : " (" + System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(pe.Path)) + "\\" + import.Dll + ")"),
                 windows ? T("Install the updates of Windows. If that does not help, the program needs a newer Windows.", "Windows güncellemelerini kur. Yetmezse program daha yeni bir Windows istiyor.")
                     : T("Install the program again in an empty folder, so that no old files are left.", "Eski dosya kalmaması için programı boş bir klasöre yeniden kur.")).Files.Add(import.Dll);
@@ -324,6 +326,7 @@ namespace WontStart
             if (old == null)
                 old = Add("newer-windows", T("This program needs a newer Windows", "Bu program daha yeni bir Windows istiyor"), null, T("Install the updates of Windows, or look for an older version of the program.", "Windows güncellemelerini kur ya da programın eski bir sürümünü ara."));
             if (!old.Files.Contains(dll)) old.Files.Add(dll);
+            old.JustNames = true;
             old.Why = string.Format(T("This Windows does not have: {0}", "Bu Windows'ta bulunmayanlar: {0}"), string.Join(", ", old.Files));
         }
 
@@ -368,6 +371,7 @@ namespace WontStart
         {
             var group = Findings.FirstOrDefault(f => f.Key == key) ?? Add(key, title, null, fix, link);
             if (!group.Files.Contains(file, StringComparer.OrdinalIgnoreCase)) group.Files.Add(file);
+            group.JustNames = true;
             group.Why = string.Format(T("Not found: {0}", "Bulunamayan: {0}"), string.Join(", ", group.Files));
             return group;
         }

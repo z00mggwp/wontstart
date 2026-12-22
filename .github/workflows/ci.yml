@@ -28,8 +28,15 @@ jobs:
       - name: Draw the window
         run: |
           build\tests.exe --example build\Game.exe
-          Start-Process build\wontstart.exe '--picture','build\Game.exe','build\window.png','en' -Wait
+          Start-Process build\wontstart.exe '--picture','build\Game.exe','build\window.png','en','light' -Wait
           if (-not (Test-Path build\window.png)) { exit 1 }
+      - name: The window opens and stays open
+        shell: pwsh
+        run: |
+          $p = Start-Process build\wontstart.exe build\Game.exe -PassThru
+          Start-Sleep 6
+          if ($p.HasExited) { "it ended with $($p.ExitCode)"; exit 1 }
+          Stop-Process -Id $p.Id
       - uses: actions/upload-artifact@v4
         with:
           name: wontstart-${{ matrix.os }}

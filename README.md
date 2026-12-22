@@ -2,7 +2,7 @@
 
 You double-click a program or a game and nothing happens. Or Windows says that `VCRUNTIME140.dll` was not found, or `0xc000007b`. `wontstart` tells you in plain words what is missing and where to get it.
 
-![The window of wontstart](docs/window.png)
+![wontstart shows that DirectX and Visual C++ 2008 are missing for Game.exe](docs/window.png)
 
 It reads the program the way Windows does, but never starts it. Links go only to the pages of the makers, almost always Microsoft.
 
