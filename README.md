@@ -8,6 +8,13 @@ It reads the program the way Windows does, but never starts it. Links go only to
 
 **Do not download single DLL files from "DLL fixer" sites.** They rarely help and often bring malware. A missing DLL nearly always belongs to a package you can get from Microsoft, or to the program itself.
 
+With [Scoop](https://scoop.sh):
+
+```
+scoop bucket add z00 https://github.com/z00mggwp/scoop-bucket
+scoop install z00/wontstart
+```
+
 ## Use
 
 Download `wontstart.exe` from [Releases](https://github.com/z00mggwp/wontstart/releases), start it, and drop the program or its shortcut on the window. It needs Windows 10 or 11, no installation and no administrator.
