@@ -1,3 +1,5 @@
+> **Note:** This project is no longer actively developed. The code and releases stay available.
+
 # wontstart
 
 You double-click a program or a game and nothing happens. Or Windows says that `VCRUNTIME140.dll` was not found, or `0xc000007b`. `wontstart` tells you in plain words what is missing and where to get it.
